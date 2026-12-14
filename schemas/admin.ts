@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { splitReplayUrls } from '@/lib/embed'
 
 export const memberSchema = z.object({
   name: z
@@ -43,9 +44,13 @@ export const liveSchema = z.object({
     .url('Link inválido — use a URL completa (https://...)')
     .optional()
     .or(z.literal('')),
+  // Um link por linha: gravação dividida em partes (ex.: manhã e tarde).
   replayUrl: z
     .string()
-    .url('Link da gravação inválido — use a URL completa (https://...)')
+    .refine(
+      (v) => splitReplayUrls(v).every((u) => z.string().url().safeParse(u).success),
+      'Link da gravação inválido — use a URL completa (https://...), um por linha'
+    )
     .optional()
     .or(z.literal('')),
   restrictPlayer: z.boolean().optional(),

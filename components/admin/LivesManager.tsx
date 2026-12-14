@@ -195,7 +195,7 @@ export default function LivesManager({
         scheduledAt: new Date(scheduledAt),
         endsAt: endsAt ? new Date(endsAt) : undefined,
         embedUrl: cleanUrl(embedUrl) || '',
-        replayUrl: cleanUrl(replayUrl) || '',
+        replayUrl: replayUrl.split('\n').map(cleanUrl).filter(Boolean).join('\n'),
         restrictPlayer,
       }
       const res = editingDay
@@ -447,15 +447,17 @@ export default function LivesManager({
           </div>
           <div>
             <label className={labelCls}>Link da gravação / replay (opcional)</label>
-            <input
+            <textarea
               value={replayUrl}
               onChange={(e) => setReplayUrl(e.target.value)}
               className={inputCls}
+              rows={2}
               placeholder="Cole depois que o dia terminar"
             />
             <p className="text-xs text-gray-400 mt-1">
               Quando o dia estiver <b>Encerrado</b> e este link preenchido, o aluno vê a
-              gravação no lugar da transmissão (botão &quot;Assistir gravação&quot;).
+              gravação no lugar da transmissão (botão &quot;Assistir gravação&quot;). Se a
+              gravação estiver dividida em partes, cole <b>um link por linha</b>, na ordem.
             </p>
           </div>
           <div className="md:col-span-2">

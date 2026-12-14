@@ -8,6 +8,7 @@ import LiveRoom from '@/components/LiveRoom'
 import Icon from '@/components/Icon'
 import ProtectedPlayer from '@/components/ProtectedPlayer'
 import AttendanceTracker from '@/components/AttendanceTracker'
+import { splitReplayUrls } from '@/lib/embed'
 
 const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
@@ -24,8 +25,15 @@ const timeFormatter = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
 })
 
-export default async function LiveDayPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function LiveDayPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ parte?: string }>
+}) {
   const { id } = await params
+  const { parte } = await searchParams
   const session = await getServerSession(authOptions)
   if (!session) redirect('/login')
 
@@ -59,7 +67,9 @@ export default async function LiveDayPage({ params }: { params: Promise<{ id: st
   // convite de upgrade no lugar.
   const showReplay = live.status === 'ENDED' && !!live.replayUrl && hasPremium
   const replayLocked = live.status === 'ENDED' && !!live.replayUrl && !hasPremium
-  const playerUrl = showReplay ? live.replayUrl : replayLocked ? null : live.embedUrl
+  const replayParts = splitReplayUrls(live.replayUrl)
+  const partIndex = Math.min(Math.max(1, Number(parte) || 1), Math.max(1, replayParts.length)) - 1
+  const playerUrl = showReplay ? replayParts[partIndex] : replayLocked ? null : live.embedUrl
   const upgradeUrl = live.course.upgradeUrl
 
   return (
@@ -94,11 +104,30 @@ export default async function LiveDayPage({ params }: { params: Promise<{ id: st
         canModerate={isAdmin}
         main={
         <div>
+          {showReplay && replayParts.length > 1 && (
+            <div className="mb-3 flex flex-wrap gap-2">
+              {replayParts.map((_, i) => (
+                <Link
+                  key={i}
+                  href={`/aulas/live/${live.id}?parte=${i + 1}`}
+                  className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
+                    i === partIndex
+                      ? 'bg-navy-950 text-white'
+                      : 'bg-white border border-gray-200 text-navy-950 hover:border-navy-950'
+                  }`}
+                >
+                  Parte {i + 1}
+                </Link>
+              ))}
+            </div>
+          )}
           {playerUrl ? (
             <ProtectedPlayer
+              key={playerUrl}
               embedUrl={playerUrl}
               restricted={live.restrictPlayer}
               title={live.title}
+              live={live.status === 'LIVE' && !showReplay}
             />
           ) : replayLocked ? (
             <div className="rounded-2xl border border-gold-500/40 bg-navy-950 p-12 text-center flex flex-col items-center justify-center">

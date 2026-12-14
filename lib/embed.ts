@@ -1,3 +1,8 @@
+// Gravação de um dia pode vir em partes: um link por linha no campo do admin.
+export function splitReplayUrls(value: string | null | undefined): string[] {
+  return (value ?? '').split(/\s+/).map((u) => u.trim()).filter(Boolean)
+}
+
 // Converte URLs coladas do navegador para o formato aceito em iframe.
 // YouTube/Vimeo bloqueiam embed das páginas normais (X-Frame-Options),
 // então normalizamos para /embed/ ou player.vimeo.com.

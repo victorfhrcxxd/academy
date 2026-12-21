@@ -13,6 +13,9 @@ export const maxDuration = 300
 
 const bodySchema = z.object({
   courseId: z.string().min(1),
+  // PRESENCIAL = quem esteve no evento presencial e ganha acesso às gravações
+  // (e-mail próprio); a inscrição fica marcada como presencial no admin
+  modality: z.enum(['ONLINE', 'PRESENCIAL']).default('ONLINE'),
   people: z
     .array(
       z.object({
@@ -55,6 +58,7 @@ export async function POST(req: NextRequest) {
   }
 
   const results: { email: string; registrationId: string; resultado: string }[] = []
+  const modality = parsed.data.modality
 
   for (const person of parsed.data.people) {
     try {
@@ -63,7 +67,7 @@ export async function POST(req: NextRequest) {
         where: {
           email: person.email,
           courseId: course.id,
-          modality: 'ONLINE',
+          modality,
           asaasPaymentId: null,
         },
         orderBy: { createdAt: 'desc' },
@@ -74,13 +78,17 @@ export async function POST(req: NextRequest) {
         (await prisma.registration.create({
           data: {
             courseId: course.id,
-            modality: 'ONLINE',
+            modality,
             name: person.name,
             email: person.email,
             cpf: '',
             phone: person.phone || null,
             status: 'PENDING', // confirmRegistration promove e provisiona
-            origin: { paidImport: true, ...((person.info as object) ?? {}) },
+            origin: {
+              paidImport: true,
+              ...(modality === 'PRESENCIAL' ? { recordingAccess: true } : {}),
+              ...((person.info as object) ?? {}),
+            },
           },
         }))
 

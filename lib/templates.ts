@@ -183,6 +183,42 @@ export const TEMPLATE_DEFAULTS: Record<
 </div>`,
     variables: ['{{nome}}', '{{curso}}'],
   },
+  'gravacao-presencial': {
+    name: 'Gravações liberadas (participante do presencial, nova conta)',
+    subject: 'Gravações liberadas: crie sua senha | {{curso}}',
+    body: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px">
+  <h2 style="color:#0b2233">As gravações estão disponíveis!</h2>
+  <p>Olá, {{nome}}!</p>
+  <p>Obrigado por participar presencialmente do <b>{{curso}}</b>. Como participante, você ganhou acesso às gravações completas dos três dias na nossa plataforma de aulas.</p>
+  <p>Clique no botão abaixo para criar sua senha e assistir:</p>
+  <p style="margin:28px 0">
+    <a href="{{link}}" style="background:#f5b70a;color:#0b2233;font-weight:bold;padding:12px 24px;border-radius:8px;text-decoration:none">
+      Criar minha senha
+    </a>
+  </p>
+  <p style="color:#666;font-size:13px">O link vale por 72 horas. Depois disso, use a opção "Esqueci minha senha" na tela de login, com este mesmo e-mail.</p>
+  <p style="color:#999;font-size:12px">Valeriote Cursos e Consultoria</p>
+</div>`,
+    variables: ['{{nome}}', '{{curso}}', '{{link}}'],
+  },
+  'gravacao-presencial-acesso': {
+    name: 'Gravações liberadas (participante do presencial que já tinha conta)',
+    subject: 'Gravações liberadas | {{curso}}',
+    body: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px">
+  <h2 style="color:#0b2233">As gravações estão disponíveis!</h2>
+  <p>Olá, {{nome}}!</p>
+  <p>Obrigado por participar presencialmente do <b>{{curso}}</b>. As gravações completas dos três dias foram liberadas na sua conta.</p>
+  <p>Entre com seu login de sempre:</p>
+  <p style="margin:28px 0">
+    <a href="{{link}}" style="background:#f5b70a;color:#0b2233;font-weight:bold;padding:12px 24px;border-radius:8px;text-decoration:none">
+      Acessar as gravações
+    </a>
+  </p>
+  <p style="color:#666;font-size:13px">Esqueceu a senha? Use a opção "Esqueci minha senha" na tela de login.</p>
+  <p style="color:#999;font-size:12px">Valeriote Cursos e Consultoria</p>
+</div>`,
+    variables: ['{{nome}}', '{{curso}}', '{{link}}'],
+  },
   'acesso-revogado': {
     name: 'Acesso revogado (estorno/chargeback)',
     subject: 'Acesso suspenso | {{curso}}',

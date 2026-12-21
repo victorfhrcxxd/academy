@@ -90,6 +90,11 @@ async function markProcessed(eventId: string) {
   })
 }
 
+// Participante do presencial importado com acesso às gravações (origin.recordingAccess)
+function hasRecordingAccess(origin: unknown): boolean {
+  return (origin as { recordingAccess?: unknown } | null)?.recordingAccess === true
+}
+
 // Confirma a inscrição e, se ONLINE, provisiona usuário + matrícula. Idempotente.
 export async function confirmRegistration(registrationId: string): Promise<void> {
   const reg = await prisma.registration.findUnique({
@@ -107,13 +112,13 @@ export async function confirmRegistration(registrationId: string): Promise<void>
     })
   }
 
-  if (reg.modality === 'PRESENCIAL') {
+  if (reg.modality === 'PRESENCIAL' && !hasRecordingAccess(reg.origin)) {
     // Presencial: vaga garantida, sem usuário/matrícula
     if (!reg.welcomeEmailAt) await sendConfirmationEmail(reg.id)
     return
   }
 
-  // ONLINE: provisiona (upserts — pagar duas vezes não duplica acesso)
+  // ONLINE (ou presencial com acesso às gravações): provisiona (upserts — pagar duas vezes não duplica acesso)
   const email = reg.email.toLowerCase().trim()
   const existing = await prisma.user.findUnique({ where: { email } })
   let userId: string
@@ -182,7 +187,7 @@ export async function sendConfirmationEmail(registrationId: string): Promise<boo
     let templateKey: string
     const vars: Record<string, string> = { nome: firstName, curso: reg.course.title }
 
-    if (reg.modality === 'PRESENCIAL') {
+    if (reg.modality === 'PRESENCIAL' && !hasRecordingAccess(reg.origin)) {
       templateKey = 'inscricao-presencial-confirmada'
     } else {
       // ONLINE: token de senha em aberto = usuário que nunca definiu a própria
@@ -213,14 +218,18 @@ export async function sendConfirmationEmail(registrationId: string): Promise<boo
             },
           }),
         ])
-        templateKey = isPremiumUpgrade
+        templateKey = reg.modality === 'PRESENCIAL'
+          ? 'gravacao-presencial'
+          : isPremiumUpgrade
           ? 'boas-vindas-premium'
           : paid
             ? 'boas-vindas'
             : 'boas-vindas-gratuita'
         vars.link = `${appUrl()}/redefinir-senha/${token}`
       } else {
-        templateKey = isPremiumUpgrade
+        templateKey = reg.modality === 'PRESENCIAL'
+          ? 'gravacao-presencial-acesso'
+          : isPremiumUpgrade
           ? 'premium-liberado'
           : paid
             ? 'acesso-liberado'

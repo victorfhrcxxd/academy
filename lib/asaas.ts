@@ -89,6 +89,7 @@ export interface AsaasPayment {
   invoiceUrl: string
   value: number
   dueDate?: string
+  dateCreated?: string // "YYYY-MM-DD"
   bankSlipUrl?: string
   externalReference?: string
 }

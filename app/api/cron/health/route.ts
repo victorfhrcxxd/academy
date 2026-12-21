@@ -30,6 +30,10 @@ export async function GET(req: NextRequest) {
 
   const divergences: string[] = []
   for (const payment of payments) {
+    // O Asaas ignora o filtro de data e devolve todas as cobranças — sem este
+    // corte, testes antigos (ago/2026) disparavam o mesmo alerta todo dia
+    if (!payment.dateCreated || payment.dateCreated.slice(0, 10) < since) continue
+
     // Só cobranças criadas por este sistema (prefixo "academy:") entram na
     // reconciliação — a conta Asaas é compartilhada com outros sistemas
     if (!payment.externalReference?.startsWith('academy:')) continue
